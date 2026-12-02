@@ -115,22 +115,30 @@ namespace DiceSoccer
 
         public static string ResolveHeadPath(PlayerData player, int fallbackSlot = 1)
         {
-            int id = 1;
             if (player != null)
             {
+                if (player.alternativeHead > 0)
+                {
+                    var altPath = player.alternativeHead >= 1000
+                        ? $"Original/images/PlayerHead{player.alternativeHead}"
+                        : $"Original/images/PlayerHead{player.alternativeHead:00}";
+                    if (LoadSprite(altPath) != null)
+                        return altPath;
+                }
+                if (player.id >= 1000)
+                {
+                    var directDummy = $"Original/images/PlayerHead{player.id}";
+                    if (LoadSprite(directDummy) != null)
+                        return directDummy;
+                    int mapped = ((player.id - 1000) % 90) + 7;
+                    return $"Original/images/PlayerHead{mapped:00}";
+                }
                 if (player.id >= 1 && player.id <= 96)
-                    id = player.id;
-                else if (player.id >= 1000)
-                    id = ((player.id - 1000) % 96) + 1;
-                else if (player.imageId >= 1 && player.imageId <= 96)
-                    id = player.imageId;
-                else if (fallbackSlot >= 1 && fallbackSlot <= 96)
-                    id = fallbackSlot;
+                    return $"Original/images/PlayerHead{player.id:00}";
+                if (player.imageId >= 1 && player.imageId <= 96)
+                    return $"Original/images/PlayerHead{player.imageId:00}";
             }
-            else
-            {
-                id = Mathf.Clamp(fallbackSlot, 1, 96);
-            }
+            int id = Mathf.Clamp(fallbackSlot, 1, 96);
             return $"Original/images/PlayerHead{id:00}";
         }
 
@@ -354,6 +362,12 @@ namespace DiceSoccer
             {
                 headImg.rectTransform.sizeDelta = headImg.sprite.rect.size;
                 headHeight = headImg.sprite.rect.size.y;
+                // Defensive collar alignment: if an adult body ever receives a short 72px head, settle it onto the collar
+                if (!isJunior && headHeight < 90f)
+                {
+                    headPos.y -= (114f - headHeight) * 0.35f;
+                    headImg.rectTransform.anchoredPosition = headPos;
+                }
             }
 
             // Body1 front layers (z=2 relative to root -> overlays neck/shoulder overlap cleanly)

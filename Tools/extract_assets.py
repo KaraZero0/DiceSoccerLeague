@@ -154,6 +154,7 @@ def _player_record(player_id: int, record: dict) -> dict:
         "cost": int(record.get("Player Cost", 0)),
         "sellingPrice": int(record.get("Selling Price", 0)),
         "imageId": int(record.get("ImageID", 0)),
+        "alternativeHead": int(record.get("AlternativeHead", 0)),
         "skinColour": int(record.get("SkinColour", 0)),
         "description": str(record.get("Player Description", "")),
         "unlockCriteria": str(record.get("Unlock Criteria", "")),

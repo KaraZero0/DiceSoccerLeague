@@ -15,7 +15,8 @@
   <img src="https://img.shields.io/badge/Unity-6000.6%20LTS-black?style=for-the-badge&logo=unity" alt="Unity 6 (6000.6 LTS)" />
   <img src="https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20(IPA)-green?style=for-the-badge" alt="Platforms" />
   <img src="https://img.shields.io/badge/Architecture-ARM64%20IL2CPP-blue?style=for-the-badge" alt="ARM64" />
-  <img src="https://img.shields.io/badge/License-100%25%20Free%20Fan%20Remaster-brightgreen?style=for-the-badge" alt="Free" />
+  <img src="https://img.shields.io/badge/License-MIT%20(Code)%20%7C%20Fan%20Preservation-brightgreen?style=for-the-badge" alt="MIT Code License" />
+  <img src="https://img.shields.io/badge/Forks%20%26%20PRs-Welcome-orange?style=for-the-badge&logo=github" alt="Forks and PRs Welcome" />
   <img src="https://img.shields.io/badge/Monetization-Zero%20Ads%20%2F%20100%25%20Free-yellow?style=for-the-badge" alt="No Ads" />
 </p>
 
@@ -199,6 +200,16 @@ You do **NOT** need an Apple Developer Account, a Mac, or the App Store. Any per
 
 ---
 
+## 🍴 Fork & Contribute
+
+Forks, mods, custom seasons, translations, and pull requests are completely open and welcome!
+
+* **Code License**: The Unity 6 C# simulation engine, editor tools, and Python extraction pipeline are released under the **[MIT License](LICENSE)**.
+* **Ready to Build Out-of-the-Box**: Forking and compiling requires zero private signing keys (debug signing works automatically; optional release signing reads `DICE_SOCCER_KEYSTORE*` env vars).
+* See **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup, automated headless testing (`VerifyGameplaySimulation.RunTest`), and pull request instructions.
+
+---
+
 ## ☕ Support the Project
 
 This is an independent non-profit fan project made out of pure love for preserving classic mobile gaming history. 
@@ -273,6 +284,16 @@ In tutta la rete, **jairsldn** è stato l'unico ad aver conservato i binari e i 
 
 * **Android (APK)** e **iOS (IPA tramite Sideloadly / AltStore / TrollStore)**: disponibili nella sezione **[Latest Release](https://github.com/KaraZero0/DiceSoccerLeague/releases/latest)**.
 * **Build da sorgente**: richiede **Unity 6 (`6000.6 LTS` o superiore)** sul branch `unity` (`git clone https://github.com/KaraZero0/DiceSoccerLeague.git -b unity`). La firma release Android usa opzionalmente variabili d'ambiente (`DICE_SOCCER_KEYSTORE*`), mai committate nel repository.
+
+---
+
+## 🍴 Fork & Contributi
+
+Fork, mod, traduzioni e pull request sono aperti e benvenuti!
+
+* **Licenza Codice**: Il motore C# Unity 6, gli script Editor e gli script Python in `Tools/` sono rilasciati sotto **[Licenza MIT](LICENSE)**.
+* **Pronto per il Build**: Chiunque faccia un fork può compilare subito APK e progetto Xcode senza chiavi private (firma debug automatica; firma release opzionale via variabili d'ambiente `DICE_SOCCER_KEYSTORE*`).
+* Consulta **[CONTRIBUTING.md](CONTRIBUTING.md)** per guida al fork, test automatici (`VerifyGameplaySimulation.RunTest`) e linee guida PR.
 
 ---
 

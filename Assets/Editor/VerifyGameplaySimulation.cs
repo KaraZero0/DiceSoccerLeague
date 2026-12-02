@@ -449,9 +449,18 @@ namespace DiceSoccer.Editor
             if (!(bool)isTriggered.Invoke(null, new object[] { 8, 0, new[] { 31, 1, 2 }, 3 }))
                 throw new Exception("Wild (31) must satisfy Total is EVEN (trigger 8)!");
 
-            // 5. Audit all 5 Seasons, Competitions, Lineups & Kits in catalog
+            // 5. Audit all 5 Seasons, Competitions, Lineups, Dummy AlternativeHeads & Kits in catalog
             if (catalog.Data.seasons.Length != 5)
                 throw new Exception($"Expected 5 seasons, found {catalog.Data.seasons.Length}");
+            if (catalog.GetSeason(0)?.name != "Training Season")
+                throw new Exception($"Expected Season 0 name 'Training Season', got '{catalog.GetSeason(0)?.name}'");
+            var head1001 = PlayerBodySprites.ResolveHeadPath(catalog.GetPlayer(1001), 1);
+            var head1006 = PlayerBodySprites.ResolveHeadPath(catalog.GetPlayer(1006), 1);
+            var head1012 = PlayerBodySprites.ResolveHeadPath(catalog.GetPlayer(1012), 1);
+            var head1015 = PlayerBodySprites.ResolveHeadPath(catalog.GetPlayer(1015), 1);
+            if (head1001 != "Original/images/PlayerHead31" || head1006 != "Original/images/PlayerHead1012" ||
+                head1012 != "Original/images/PlayerHead1012" || head1015 != "Original/images/PlayerHead64")
+                throw new Exception($"Dummy AlternativeHead mismatch: 1001={head1001}, 1006={head1006}, 1012={head1012}, 1015={head1015}");
             foreach (var season in catalog.Data.seasons)
             {
                 var league = catalog.GetFixtures(season.id, "League");

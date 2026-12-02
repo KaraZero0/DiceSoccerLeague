@@ -96,6 +96,7 @@ namespace DiceSoccer
         public int cost;
         public int sellingPrice;
         public int imageId;
+        public int alternativeHead;
         public int skinColour;
         public string description;
         public string unlockCriteria;
@@ -330,6 +331,16 @@ namespace DiceSoccer
         public FixtureData[] GetLeagueFixtures(int seasonId)
         {
             return GetFixtures(seasonId, "League");
+        }
+
+        public SeasonData GetSeason(int seasonId)
+        {
+            foreach (var season in Data.seasons)
+            {
+                if (season.id == seasonId)
+                    return season;
+            }
+            return null;
         }
 
         public CompetitionData[] GetCompetitions(int seasonId)

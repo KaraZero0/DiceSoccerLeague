@@ -255,10 +255,13 @@ namespace DiceSoccer.Editor
                         }
                     }
                 }
+                var shakePrompt = typeof(DiceSoccerBootstrap).GetField("_shakePrompt", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(bootstrap) as Image;
+                if (shakePrompt != null) shakePrompt.gameObject.SetActive(false);
+
                 var hTot = typeof(DiceSoccerBootstrap).GetField("_homeTotalText", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(bootstrap) as Text;
                 var aTot = typeof(DiceSoccerBootstrap).GetField("_awayTotalText", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(bootstrap) as Text;
-                if (hTot != null) { hTot.rectTransform.anchorMin = hTot.rectTransform.anchorMax = new Vector2(0.135f, 0.24f); hTot.text = match.LastHomeTotal.ToString(); hTot.enabled = true; }
-                if (aTot != null) { aTot.rectTransform.anchorMin = aTot.rectTransform.anchorMax = new Vector2(0.865f, 0.24f); aTot.text = match.LastAwayTotal.ToString(); aTot.enabled = true; }
+                if (hTot != null) { hTot.rectTransform.anchorMin = hTot.rectTransform.anchorMax = new Vector2(0.130f, 0.255f); hTot.text = match.LastHomeTotal.ToString(); hTot.enabled = true; }
+                if (aTot != null) { aTot.rectTransform.anchorMin = aTot.rectTransform.anchorMax = new Vector2(0.870f, 0.255f); aTot.text = match.LastAwayTotal.ToString(); aTot.enabled = true; }
                 capture("09b_match_encounter_active.png");
 
                 // 9f. BuffBelt Active State & Buffed High-Numeric Die (verifies no fixed 'x2' & clean numeric 16/24)
@@ -273,8 +276,22 @@ namespace DiceSoccer.Editor
                 }
                 setSideDie?.Invoke(bootstrap, new object[] { 0, 0, 16, 16, true });
                 setSideDie?.Invoke(bootstrap, new object[] { 1, 0, 0, 2, true });
+                int hSumBuff = 16 + (match.LastHomeFaces.Length > 1 ? match.LastHomeFaces[1] : 0) + (match.LastHomeFaces.Length > 2 ? match.LastHomeFaces[2] : 0);
+                int aSumBuff = 0 + (match.LastAwayFaces.Length > 1 ? match.LastAwayFaces[1] : 0) + (match.LastAwayFaces.Length > 2 ? match.LastAwayFaces[2] : 0);
+                if (hTot != null) hTot.text = hSumBuff.ToString();
+                if (aTot != null) aTot.text = aSumBuff.ToString();
                 capture("09f_match_buffbelt_and_numerics.png");
                 typeof(DiceSoccerBootstrap).GetMethod("HideBuffBelt", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(bootstrap, null);
+
+                // 9g. Fresh 1v1 Net Showdown with authentic layered team kits
+                startFixture?.Invoke(bootstrap, null);
+                var match1v1 = matchField?.GetValue(bootstrap) as MatchSimulation;
+                if (match1v1 != null)
+                {
+                    typeof(MatchSimulation).GetField("_location", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(match1v1, 2);
+                    typeof(DiceSoccerBootstrap).GetMethod("UpdatePlayerPositions", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(bootstrap, new object[] { (int?)2 });
+                    capture("09g_match_1v1.png");
+                }
             }
 
             // 9c. Half Time Modal

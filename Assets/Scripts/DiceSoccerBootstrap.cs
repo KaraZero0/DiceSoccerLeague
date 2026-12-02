@@ -711,8 +711,12 @@ namespace DiceSoccer
                     nameTxt.fontStyle = FontStyle.Bold;
                     nameTxt.alignment = TextAnchor.MiddleLeft;
 
-                    // Subtext
-                    var subTxt = AddText($"SEASON {pSeason}  •  {pCash:N0} COINS", slotBtn.transform, 13, new Color32(90, 80, 70, 255),
+                    // Subtext (human-readable Season Name instead of 0-based internal index)
+                    var seasonData = _catalog?.GetSeason(pSeason);
+                    var seasonLabel = (seasonData != null && !string.IsNullOrEmpty(seasonData.name))
+                        ? seasonData.name.ToUpperInvariant()
+                        : $"SEASON {pSeason + 1}";
+                    var subTxt = AddText($"{seasonLabel}  •  {pCash:N0} COINS", slotBtn.transform, 13, new Color32(90, 80, 70, 255),
                         new Vector2(0.25f, 0.12f), new Vector2(0.96f, 0.50f));
                     subTxt.alignment = TextAnchor.MiddleLeft;
 
@@ -1358,14 +1362,6 @@ namespace DiceSoccer
             seasonText.fontStyle = FontStyle.Bold;
             seasonText.lineSpacing = 0.9f;
 
-            // Top-right Opponent Preview button (matching frame_000830.jpg on iPod Touch 4)
-            var previewBtn = AddSpriteButton("PreviewBtn",
-                locked ? "Original/sprites/MatchSelectionSS2/PreviewButtonDisabled" : "Original/sprites/MatchSelectionSS2/PreviewButton",
-                locked ? "Original/sprites/MatchSelectionSS2/PreviewButtonDisabled" : "Original/sprites/MatchSelectionSS2/PreviewButtonPressed",
-                frame, new Vector2(0.83f, 0.80f), new Vector2(0.24f, 0.065f),
-                locked ? null : () => ShowOpponentPreview(fixture));
-            previewBtn.interactable = !locked;
-
             // 2. Star Counter: e.g. "0/9 ★" or "2/9 ★" (matching frame_000830.jpg)
             int maxStars = _seasonFixtures.Length * 3;
             int earnedStars = GetEarnedStarsForSeason(_seasonIndex);
@@ -1390,8 +1386,19 @@ namespace DiceSoccer
                 ? "Original/sprites/MatchSelectionSS1/SoccerBallButtonLocked"
                 : "Original/sprites/MatchSelectionSS1/SoccerBallButton";
 
-            var ballContainer = new GameObject("SoccerBallContainer", typeof(RectTransform));
+            var ballContainer = new GameObject("SoccerBallContainer", typeof(RectTransform), typeof(Image), typeof(Button));
             ballContainer.transform.SetParent(frame, false);
+            var ballHitImg = ballContainer.GetComponent<Image>();
+            ballHitImg.color = Color.clear;
+            ballHitImg.raycastTarget = !locked;
+            var ballBtn = ballContainer.GetComponent<Button>();
+            ballBtn.transition = Selectable.Transition.None;
+            ballBtn.interactable = !locked;
+            if (!locked)
+            {
+                var capturedFixtureForBall = fixture;
+                ballBtn.onClick.AddListener(() => { AudioManager.Instance.PlayTap(); ShowOpponentPreview(capturedFixtureForBall); });
+            }
             var containerRect = ballContainer.GetComponent<RectTransform>();
             containerRect.anchorMin = new Vector2(0.5f, 0.585f);
             containerRect.anchorMax = new Vector2(0.5f, 0.585f);
@@ -1483,10 +1490,23 @@ namespace DiceSoccer
             matchTitle.alignment = TextAnchor.MiddleCenter;
             matchTitle.fontStyle = FontStyle.Bold;
 
-            var vsText = AddText($"vs. {fixture.teamName.ToUpperInvariant()}", frame, 17, Ink,
-                new Vector2(0.1f, 0.345f), new Vector2(0.9f, 0.390f));
+            var vsBox = AddResourceImage("VersusBarBox", "Original/sprites/MatchSelectionSS1/VersusBarBox",
+                frame, new Vector2(0.20f, 0.340f), new Vector2(0.80f, 0.392f));
+            vsBox.preserveAspect = false;
+            vsBox.raycastTarget = !locked;
+            var vsBtn = vsBox.gameObject.AddComponent<Button>();
+            vsBtn.transition = Selectable.Transition.None;
+            vsBtn.interactable = !locked;
+            if (!locked)
+            {
+                var capturedFixtureForVs = fixture;
+                vsBtn.onClick.AddListener(() => { AudioManager.Instance.PlayTap(); ShowOpponentPreview(capturedFixtureForVs); });
+            }
+            var vsText = AddText($"vs. {fixture.teamName.ToUpperInvariant()}", vsBox.transform, 17, Ink,
+                new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.92f));
             vsText.alignment = TextAnchor.MiddleCenter;
             vsText.fontStyle = FontStyle.Bold;
+            vsText.raycastTarget = false;
 
             string savedScore = PlayerPrefs.GetString($"diceSoccer.season.{_seasonIndex}.match.{_selectedFixtureIndex}.score",
                 isCompleted ? "1 - 0" : "");
@@ -1531,6 +1551,12 @@ namespace DiceSoccer
                 if (comp.fixtures != null && comp.fixtures.Length > 0)
                     availableComps.Add(comp);
             }
+            // Sort tabs cleanly left-to-right: LEAGUE, T1, T2
+            availableComps.Sort((a, b) =>
+            {
+                int Rank(string n) => n == "League" ? 0 : (n == "T1" ? 1 : (n == "T2" ? 2 : 3));
+                return Rank(a.name).CompareTo(Rank(b.name));
+            });
 
             var tabWidth = 0.26f;
             for (var i = 0; i < availableComps.Count; i++)
@@ -2239,17 +2265,23 @@ namespace DiceSoccer
 
             // Duel Totals at bottom-left & bottom-right beside bottom dice (matching original 2012 iOS layout):
             _homeTotalText = AddText("", _matchPlayRoot, 50, new Color32(50, 45, 40, 255),
-                new Vector2(0.135f, 0.24f), new Vector2(0.135f, 0.24f));
-            _homeTotalText.rectTransform.sizeDelta = new Vector2(100f, 76f);
+                new Vector2(0.130f, 0.255f), new Vector2(0.130f, 0.255f));
+            _homeTotalText.rectTransform.sizeDelta = new Vector2(104f, 76f);
             _homeTotalText.fontStyle = FontStyle.Bold;
             _homeTotalText.alignment = TextAnchor.MiddleCenter;
+            var homeTotOutline = _homeTotalText.gameObject.AddComponent<Outline>();
+            homeTotOutline.effectColor = new Color32(255, 250, 235, 235);
+            homeTotOutline.effectDistance = new Vector2(2f, -2f);
             _homeTotalText.enabled = false;
 
             _awayTotalText = AddText("", _matchPlayRoot, 50, new Color32(50, 45, 40, 255),
-                new Vector2(0.865f, 0.24f), new Vector2(0.865f, 0.24f));
-            _awayTotalText.rectTransform.sizeDelta = new Vector2(100f, 76f);
+                new Vector2(0.870f, 0.255f), new Vector2(0.870f, 0.255f));
+            _awayTotalText.rectTransform.sizeDelta = new Vector2(104f, 76f);
             _awayTotalText.fontStyle = FontStyle.Bold;
             _awayTotalText.alignment = TextAnchor.MiddleCenter;
+            var awayTotOutline = _awayTotalText.gameObject.AddComponent<Outline>();
+            awayTotOutline.effectColor = new Color32(255, 250, 235, 235);
+            awayTotOutline.effectDistance = new Vector2(2f, -2f);
             _awayTotalText.enabled = false;
 
             // Authentic Buff Belt Tray (matching media_1792577723570_15c588e0.png):
@@ -2573,10 +2605,12 @@ namespace DiceSoccer
             int id = 1;
             if (player != null)
             {
-                if (player.id >= 1 && player.id <= 96)
+                if (player.alternativeHead >= 1 && player.alternativeHead <= 96)
+                    id = player.alternativeHead;
+                else if (player.id >= 1 && player.id <= 96)
                     id = player.id;
                 else if (player.id >= 1000)
-                    id = ((player.id - 1000) % 96) + 1;
+                    id = ((player.id - 1000) % 90) + 7;
                 else if (player.imageId > 0 && player.imageId <= 96)
                     id = player.imageId;
             }
@@ -5206,6 +5240,7 @@ namespace DiceSoccer
 
         private void SetBuffBeltDisplay(Sprite medalSprite, string message, string badgeText = "")
         {
+            if (_shakePrompt != null) _shakePrompt.gameObject.SetActive(false);
             if (_buffBeltGo != null) _buffBeltGo.SetActive(true);
             if (_buffBeltMedal != null && medalSprite != null) _buffBeltMedal.sprite = medalSprite;
             if (_buffBeltBadgeText != null) _buffBeltBadgeText.text = badgeText ?? string.Empty;
@@ -5505,8 +5540,8 @@ namespace DiceSoccer
 
             if (_homeTotalText != null && _awayTotalText != null)
             {
-                Vector2 hTotPos = new Vector2(0.135f, 0.24f);
-                Vector2 aTotPos = new Vector2(0.865f, 0.24f);
+                Vector2 hTotPos = new Vector2(0.130f, 0.255f);
+                Vector2 aTotPos = new Vector2(0.870f, 0.255f);
 
                 _homeTotalText.rectTransform.anchorMin = _homeTotalText.rectTransform.anchorMax = hTotPos;
                 _awayTotalText.rectTransform.anchorMin = _awayTotalText.rectTransform.anchorMax = aTotPos;
